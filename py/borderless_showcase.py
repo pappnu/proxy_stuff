@@ -29,6 +29,7 @@ from src.helpers.layers import (
     select_layer,
 )
 from src.helpers.masks import apply_mask_to_layer_fx
+from src.helpers.selection import SelectionModification, modify_selection
 from src.helpers.shapes import create_shape_layer
 from src.helpers.text import (
     get_font_size,
@@ -505,8 +506,10 @@ class BorderlessShowcase(
 
             def hook(art_layer: ArtLayer, selection: Selection) -> None:
                 # Avoid unnecessary filling at edges if the image reaches that far
-                selection.expand(1)
-                selection.contract(1)
+                modify_selection(SelectionModification.EXPAND, 1, apply_at_bounds=True)
+                modify_selection(
+                    SelectionModification.CONTRACT, 1, apply_at_bounds=False
+                )
 
                 bounds_art_layer = art_layer.bounds
                 top_padded = bounds[1] - 2

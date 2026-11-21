@@ -1,22 +1,34 @@
+from collections.abc import Callable
 from enum import StrEnum
 from functools import cached_property
 
 from photoshop.api import SolidColor
 from photoshop.api._artlayer import ArtLayer
 from photoshop.api._layerSet import LayerSet
+from photoshop.api._selection import Selection
 from photoshop.api.enumerations import AnchorPosition, ElementPlacement
 
 from src.enums.layers import LAYERS
 from src.helpers.colors import get_rgb
 from src.helpers.effects import clear_layer_fx, enable_layer_fx
-from src.helpers.layers import get_reference_layer, getLayer, getLayerSet
+from src.helpers.layers import (
+    duplicate_layer,
+    get_reference_layer,
+    getLayer,
+    getLayerSet,
+    select_layer,
+)
 from src.helpers.masks import (
     MaskSelectionBehaviour,
     apply_mask_to_layer_fx,
     create_mask,
     delete_mask_from_solid_color_layer,
 )
-from src.helpers.selection import select_layer_pixels
+from src.helpers.selection import (
+    SelectionModification,
+    modify_selection,
+    select_layer_pixels,
+)
 from src.templates._vector import MaskAction
 from src.templates.normal import BorderlessVectorTemplate
 from src.utils.adobe import ReferenceLayer
@@ -84,6 +96,47 @@ class BorderlessVertical(VerticalMod, ExtraCollectorInfoMod, CollapseAllGroupsMo
         )
 
     # endregion Settings
+
+    # region Artwork
+
+    @cached_property
+    def art_fill_selection_hook(
+        self,
+    ) -> Callable[[ArtLayer, Selection], None] | None:
+        if self.art_reference and (exclude_ref := self.fill_exclude_shape):
+
+            def hook(art_layer: ArtLayer, selection: Selection) -> None:
+                selection_bounds = selection.bounds
+
+                dupe = duplicate_layer(
+                    exclude_ref,
+                    relative_to=art_layer,
+                    element_placement=ElementPlacement.PlaceAfter,
+                )
+
+                area = (
+                    (selection_bounds[0], selection_bounds[1]),
+                    (selection_bounds[2], selection_bounds[1]),
+                    (selection_bounds[2], selection_bounds[3]),
+                    (selection_bounds[0], selection_bounds[3]),
+                    (selection_bounds[0], selection_bounds[1]),
+                )
+                selection.select(area)
+
+                select_layer_pixels(dupe, add_to_selection=True)
+
+                # Avoid unnecessary filling at edges if the image reaches that far
+                modify_selection(SelectionModification.EXPAND, 1, apply_at_bounds=True)
+                modify_selection(
+                    SelectionModification.CONTRACT, 1, apply_at_bounds=False
+                )
+
+                dupe.remove()
+                select_layer(art_layer)
+
+            return hook
+
+    # endregion Artwork
 
     # region Groups
 
@@ -197,6 +250,10 @@ class BorderlessVertical(VerticalMod, ExtraCollectorInfoMod, CollapseAllGroupsMo
     @cached_property
     def nickname_pinlines_shape(self) -> ArtLayer | None:
         return getLayer(LAYERS.NICKNAME, self.nickname_pinlines_group)
+
+    @cached_property
+    def fill_exclude_shape(self) -> ArtLayer | None:
+        return getLayer("Fill Exclude", self.references_group)
 
     @cached_property
     def enabled_shapes(self) -> list[ArtLayer | LayerSet | None]:
