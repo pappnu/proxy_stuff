@@ -69,6 +69,14 @@ type = "options"
 default = "2"
 options = ["1", "2", "3", "4", "5"]
 
+[COLORS."Secondary.Color.Limit"]
+title = "Max Colors for Secondary Name & Title Boxes"
+desc = """How many colors can the secondary name & title boxes,
+such as Adventure side or Prepare spell, split by before it just becomes Gold?"""
+type = "options"
+default = "1"
+options = ["1", "2", "3", "4", "5"]
+
 [COLORS."Hybrid.Colored"]
 title = "Colored Hybrid Cards"
 desc = """When enabled, hybrid cards will have blended name plate colors and a colored PT Box."""

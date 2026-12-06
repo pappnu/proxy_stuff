@@ -9,6 +9,7 @@ from photoshop.api._selection import Selection
 from photoshop.api.enumerations import AnchorPosition, ElementPlacement
 
 from src.enums.layers import LAYERS
+from src.enums.settings import BorderlessTextbox
 from src.helpers.colors import get_rgb
 from src.helpers.effects import clear_layer_fx, enable_layer_fx
 from src.helpers.layers import (
@@ -29,7 +30,9 @@ from src.helpers.selection import (
     modify_selection,
     select_layer_pixels,
 )
+from src.schema.colors import ColorObject
 from src.templates._vector import MaskAction
+from src.templates.dual_text_box import DualTextBoxMod
 from src.templates.normal import BorderlessVectorTemplate
 from src.utils.adobe import ReferenceLayer
 from src.utils.uxp.shape import ShapeOperation, merge_shapes
@@ -47,7 +50,9 @@ class TypelineColorOptions(StrEnum):
     NO = "No"
 
 
-class BorderlessVertical(VerticalMod, ExtraCollectorInfoMod, CollapseAllGroupsMod):
+class BorderlessVertical(
+    DualTextBoxMod, VerticalMod, ExtraCollectorInfoMod, CollapseAllGroupsMod
+):
     # region Settings
 
     @cached_property
@@ -97,6 +102,16 @@ class BorderlessVertical(VerticalMod, ExtraCollectorInfoMod, CollapseAllGroupsMo
 
     # endregion Settings
 
+    # region Frame Details
+
+    @cached_property
+    def size(self) -> str:
+        if self.has_dual_text_box:
+            return BorderlessTextbox.Tall
+        return super().size
+
+    # endregion Frame Details
+
     # region Artwork
 
     @cached_property
@@ -145,12 +160,6 @@ class BorderlessVertical(VerticalMod, ExtraCollectorInfoMod, CollapseAllGroupsMo
         return getLayerSet(LAYERS.TYPE_LINE, (self.twins_group, LAYERS.SHAPE))
 
     @cached_property
-    def pt_group(self) -> LayerSet | None:
-        if self.is_vertical_layout:
-            return getLayerSet(LAYERS.PT_BOX)
-        return super().pt_group
-
-    @cached_property
     def nickname_pinlines_group(self) -> LayerSet | None:
         if self.is_legendary:
             return getLayerSet(LAYERS.NICKNAME, (self.crown_group, LAYERS.SHAPE))
@@ -197,6 +206,11 @@ class BorderlessVertical(VerticalMod, ExtraCollectorInfoMod, CollapseAllGroupsMo
                 ),
             ]
         return super().twins_shapes
+
+    @cached_property
+    def pinlines_textbox_shape(self) -> ArtLayer | None:
+        if not self.has_dual_text_box:
+            return super().pinlines_textbox_shape
 
     @cached_property
     def textbox_shape(self) -> ArtLayer | None:
@@ -337,6 +351,10 @@ class BorderlessVertical(VerticalMod, ExtraCollectorInfoMod, CollapseAllGroupsMo
     # endregion Masks
 
     # region Colors
+
+    @cached_property
+    def adventure_typeline_color_map(self) -> dict[str, ColorObject]:
+        return super().adventure_typeline_accent_color_map
 
     def enable_frame_layers(self) -> None:
         super().enable_frame_layers()

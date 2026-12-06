@@ -1,5 +1,6 @@
 from collections.abc import Sequence
 from functools import cached_property
+from typing import override
 
 from photoshop.api._artlayer import ArtLayer
 from photoshop.api._layerSet import LayerSet
@@ -22,9 +23,16 @@ from src.helpers.masks import (
     copy_layer_mask,
     enable_vector_mask,
 )
+from src.helpers.position import position_between_layers
 from src.helpers.shapes import create_shape_layer
 from src.layouts import ClassLayout, SagaLayout
-from src.schema.colors import ColorObject, GradientConfig
+from src.schema.colors import (
+    ColorObject,
+    GradientConfig,
+    borderless_name_box_color_map,
+    borderless_pinlines_color_map,
+    borderless_pt_box_color_map,
+)
 from src.templates.case import CaseMod
 from src.templates.classes import ClassMod
 from src.templates.normal import BorderlessVectorTemplate
@@ -52,7 +60,7 @@ class VerticalMod(BorderlessVectorTemplate, CaseMod, ClassMod, SagaMod):
             section="TEXT", key="Vertical.Reminder", default=False
         )
 
-    # endregion settings
+    # endregion Settings
 
     # region Checks
 
@@ -100,6 +108,7 @@ class VerticalMod(BorderlessVectorTemplate, CaseMod, ClassMod, SagaMod):
     def vertical_mode_layer_name(self) -> str:
         return f"{self.layout_keyword}{f' {LAYERS.TRANSFORM_FRONT}' if self.is_front and self.is_flipside_creature else ''}"
 
+    @override
     def process_layout_data(self) -> None:
         super().process_layout_data()
 
@@ -117,6 +126,7 @@ class VerticalMod(BorderlessVectorTemplate, CaseMod, ClassMod, SagaMod):
                 else ''
             }"
 
+    @override
     def load_expansion_symbol(self) -> None:
         # There's no tailored slot in the execution chain to insert the shape creation
         # so lets just use something that works
@@ -448,7 +458,8 @@ class VerticalMod(BorderlessVectorTemplate, CaseMod, ClassMod, SagaMod):
         if isinstance(self.layout, SagaLayout) and (
             not (
                 self.has_extra_textbox
-                or (self.layout.ability_text and self.layout.flavor_text)
+                and self.layout.ability_text
+                and self.layout.flavor_text
             )
         ):
             return None
@@ -534,60 +545,15 @@ class VerticalMod(BorderlessVectorTemplate, CaseMod, ClassMod, SagaMod):
 
     @cached_property
     def dark_color_map(self) -> dict[str, ColorObject]:
-        if self.is_creature:
-            gold = "#9e7939"
-        elif self.is_land:
-            gold = "#9e822f"
-        else:
-            gold = "#94762f"
-        if self.is_land and self.is_colorless:
-            land = "#8f8c88"
-        elif self.land_colorshift:
-            land = "#684e30"
-        else:
-            land = "#a79c8e"
-        return {
-            "W": "#878377",
-            "U": "#0075be",
-            "B": "#282523",
-            "R": "#b82e1c",
-            "G": "#1f593f",
-            "Gold": gold,
-            "Land": land,
-            "Hybrid": "#a79c8e",
-            "Artifact": "#4f6b7d",
-            "Colorless": "#74726b",
-            "Vehicle": "#885a40",
-        }
+        return borderless_name_box_color_map
 
     @cached_property
     def pinlines_color_map(self) -> dict[str, ColorObject]:
-        return {
-            "W": "#f6f6ef",
-            "U": "#0075be",
-            "B": "#383630",
-            "R": "#ef3827",
-            "G": "#0b7446",
-            "Gold": "#e9c748",
-            "Land": "#a59385",
-            "Artifact": "#8a9fad",
-            "Colorless": "#e6ecf2",
-            "Vehicle": "#4d2d05",
-        }
+        return borderless_pinlines_color_map
 
     @cached_property
     def pt_box_inner_color_map(self) -> dict[str, ColorObject]:
-        return {
-            **self.dark_color_map,
-            "W": "#8f8071",
-            "U": "#1e5576",
-            "B": "#3c342c",
-            "R": "#972122",
-            "G": "#185231",
-            "Gold": "#87693f",
-            "Artifact": "#365d6b",
-            "Vehicle": "#684333",
-        }
+        return borderless_pt_box_color_map
 
     # endregion Color Maps
 
@@ -715,6 +681,7 @@ class VerticalMod(BorderlessVectorTemplate, CaseMod, ClassMod, SagaMod):
     def reminder_divider_layer(self) -> ArtLayer | None:
         return getLayer(LAYERS.DIVIDER, self.vertical_group)
 
+    @override
     def rules_text_and_pt_layers(self) -> None:
         if self.is_vertical_layout and not self.is_creature:
             return None
@@ -736,6 +703,7 @@ class VerticalMod(BorderlessVectorTemplate, CaseMod, ClassMod, SagaMod):
             super() if self.is_token else super(BorderlessVectorTemplate, self)
         ).rules_text_and_pt_layers()
 
+    @override
     def textbox_positioning(self) -> None:
         if (
             self.has_extra_textbox
@@ -804,6 +772,7 @@ class VerticalMod(BorderlessVectorTemplate, CaseMod, ClassMod, SagaMod):
 
     # region Case
 
+    @override
     def frame_layers_case(self) -> None:
         if self.case_group:
             self.case_group.visible = True
@@ -813,6 +782,7 @@ class VerticalMod(BorderlessVectorTemplate, CaseMod, ClassMod, SagaMod):
 
     # region Class
 
+    @override
     def frame_layers_classes(self) -> None:
         if self.class_group:
             self.class_group.visible = True
@@ -825,6 +795,7 @@ class VerticalMod(BorderlessVectorTemplate, CaseMod, ClassMod, SagaMod):
             self.text_layer_reminder.visible = True
 
     # TODO find out a way to set the cost colon as white that doesn't involve lots of copy paste
+    @override
     def text_layers_classes(self) -> None:
         if isinstance(self.layout, ClassLayout) and self.text_layer_ability:
             # Add first static line
@@ -866,6 +837,7 @@ class VerticalMod(BorderlessVectorTemplate, CaseMod, ClassMod, SagaMod):
 
     # region Saga
 
+    @override
     def frame_layers_saga(self):
         if self.saga_group:
             self.saga_group.visible = True
@@ -880,6 +852,7 @@ class VerticalMod(BorderlessVectorTemplate, CaseMod, ClassMod, SagaMod):
             self.nyx_crown_background.visible = True
 
     # TODO submit reminder and icon improvements to Proxyshop
+    @override
     def text_layers_saga(self):
         if isinstance(self.layout, SagaLayout):
             # Handle reminder text
@@ -924,5 +897,20 @@ class VerticalMod(BorderlessVectorTemplate, CaseMod, ClassMod, SagaMod):
                         self.text.append(
                             FormattedTextField(layer=layer, contents=line["text"])
                         )
+
+    @override
+    def layer_positioning_saga(self) -> None:
+        super().layer_positioning_saga()
+
+        # Align the divider that comes after reminder text
+        if (
+            (divider := self.ability_divider_layer)
+            and divider.visible
+            and (reminder := self.text_layer_reminder)
+            and self.saga_ability_layers
+        ):
+            position_between_layers(
+                divider, reminder, self.saga_ability_layers[0], self.docref
+            )
 
     # endregion Saga
