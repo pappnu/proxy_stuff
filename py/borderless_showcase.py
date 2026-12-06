@@ -21,6 +21,10 @@ from src.helpers.bounds import (
 )
 from src.helpers.colors import get_pinline_gradient, get_rgb
 from src.helpers.effects import apply_fx
+from src.helpers.gradients import (
+    create_gradient_config_for_layer,
+    create_gradient_location_map,
+)
 from src.helpers.layers import (
     get_reference_layer,
     get_stroke_details,
@@ -76,10 +80,7 @@ from src.utils.data_structures import find_index
 from src.utils.fonts import is_font_available_in_ps
 from src.utils.uxp.path import PathPointConf
 from src.utils.uxp.shape import ShapeOperation, merge_shapes
-from src.utils.uxp.text import (
-    CreateTextLayerWithPathOptions,
-    create_text_layer_with_path,
-)
+from src.utils.uxp.text import create_text_layer_with_path
 
 from .backup import BackupAndRestore, is_adjustment_layer
 from .helpers import (
@@ -95,7 +96,6 @@ from .helpers import (
 )
 from .modifiers.collapse_all_groups import CollapseAllGroupsMod
 from .modifiers.hide_transparency import HideTransparencyMod
-from .utils.colors import create_gradient_config_for_layer, create_gradient_location_map
 from .utils.layer import TemporaryLayerCopy, get_layer_dimensions_via_rasterization
 from .utils.path import check_layer_overlap_with_shape
 from .utils.text import (
@@ -155,10 +155,6 @@ class BorderlessShowcase(
             BorderlessTextbox.Medium: 866,
             BorderlessTextbox.Short: 661,
         }
-
-    @cached_property
-    def rules_text_default_options(self) -> CreateTextLayerWithPathOptions:
-        return {"size": 9, "leading": 9}
 
     # region Constants
 
@@ -386,16 +382,6 @@ class BorderlessShowcase(
     # endregion Checks
 
     # region Frame Details
-
-    @cached_property
-    def doc_height(self) -> int | float:
-        assert self.docref
-        return self.docref.height
-
-    @cached_property
-    def doc_width(self) -> int | float:
-        assert self.docref
-        return self.docref.width
 
     @cached_property
     def art_frame_vertical(self) -> str:
@@ -1011,7 +997,7 @@ class BorderlessShowcase(
         )
 
     @cached_property
-    def textbox_reference_adventure(self) -> ArtLayer | None:
+    def textbox_reference_adventure(self) -> ReferenceLayer | None:
         if self.textbox_reference and self.textbox_reference_adventure_base:
             dims_textbox_ref = self.textbox_reference.dims
             dims_base_ref = self.textbox_reference_adventure_base.dims
@@ -1397,9 +1383,7 @@ class BorderlessShowcase(
             # The Photoshop API can give incorrect text size when accessed initially (?),
             # though assigning a new size works as expected, e.g., actual size is 9 PT,
             # API returns 5.9, but assigning 11 makes the size 11 PT.
-            layer = create_text_layer_with_path(
-                textbox_ref_shape, layer, **self.rules_text_default_options
-            )
+            layer = create_text_layer_with_path(textbox_ref_shape, layer)
         return layer
 
     @cached_property
@@ -2357,7 +2341,6 @@ class BorderlessShowcase(
                     self.text_layer_rules_prepare_base, ElementPlacement.PlaceAfter
                 ),
                 self.text_layer_rules_prepare_base,
-                **self.rules_text_default_options,
             )
         return self.text_layer_rules_prepare_base
 

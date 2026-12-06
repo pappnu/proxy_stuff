@@ -187,11 +187,15 @@ class BackupAndRestore(BaseTemplate):
                             and is_adjustment_layer(lyr)
                             and not find_item(
                                 layers_to_copy,
-                                lambda item: bool(item) and item.name == lyr.name,
+                                lambda item, layr=lyr: (
+                                    bool(item) and item.name == layr.name
+                                ),
                             )
                             and not find_item(
                                 layers_to_seek_masks_from,
-                                lambda item: bool(item) and item.name == lyr.name,
+                                lambda item, layr=lyr: (
+                                    bool(item) and item.name == layr.name
+                                ),
                             )
                         ):
                             conf = ExtraLayerConfig(
@@ -247,7 +251,7 @@ class BackupAndRestore(BaseTemplate):
                                 f"Card ({self.layout.name.strip().lower().replace(' ', '*')}*.psd)",
                             )
                             if initialfile
-                            else tuple()
+                            else ()
                         ),
                         self.file_dialog.PSD_FILTER,
                         self.file_dialog.ALL_FILTER,
@@ -308,7 +312,7 @@ class BackupAndRestore(BaseTemplate):
                         name=conf.name,
                         relative_to=find_item(
                             template_doc_layers,
-                            lambda item: item.name == conf.after_layer,
+                            lambda item, config=conf: item.name == config.after_layer,
                         )
                         if conf.after_layer
                         else None,

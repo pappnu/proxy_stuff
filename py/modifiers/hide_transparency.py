@@ -42,4 +42,4 @@ class HideTransparencyMod(BaseTemplate):
         return hooks
 
     def _hide_transparencies(self) -> None:
-        self.transparency_hiding_layer
+        _ = self.transparency_hiding_layer

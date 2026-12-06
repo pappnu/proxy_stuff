@@ -1,7 +1,5 @@
 import re
-from _ctypes import COMError
 from collections.abc import Callable
-from contextlib import suppress
 from enum import Enum, StrEnum
 from functools import cached_property
 from logging import Logger
@@ -11,14 +9,12 @@ from photoshop.api import ActionDescriptor, ActionReference, SolidColor
 from photoshop.api._artlayer import ArtLayer
 from photoshop.api._document import Document
 from photoshop.api._layerSet import LayerSet
-from photoshop.api.enumerations import DialogModes, ElementPlacement, RasterizeType
+from photoshop.api.enumerations import DialogModes, ElementPlacement
 
 from src import APP
 from src._config import AppConfig
 from src.helpers.colors import get_color, get_rgb_from_hex
 from src.helpers.layers import select_layer
-from src.helpers.selection import select_layer_pixels
-from src.render.setup import RenderOperation
 from src.schema.colors import ColorObject
 
 
@@ -81,8 +77,8 @@ def parse_hex_color_list(value: str, logger: Logger) -> list[SolidColor]:
     return colors
 
 
-def clamp(value: int | float, lower: int | float, upper: int | float):
-    return lower if value < lower else upper if value > upper else value
+def clamp(value: float, lower: float, upper: float):
+    return lower if value < lower else min(value, upper)
 
 
 def is_color_identity(identity: str):
@@ -312,36 +308,3 @@ def collapse_all_groups() -> None:
         APP.instance.sID("collapseAllGroupsEvent"),
         display_dialogs=DialogModes.DisplayNoDialogs,
     )
-
-
-def manual_fill(
-    render_operation: RenderOperation,
-    layer: ArtLayer | None = None,
-) -> None:
-    docref = APP.instance.activeDocument
-    if layer:
-        docref.activeLayer = layer
-
-    if isinstance((active_layer := docref.activeLayer), ArtLayer):
-        active_layer.rasterize(RasterizeType.EntireLayer)
-
-        select_layer_pixels(active_layer)
-        selection = docref.selection
-
-        selection.contract(6)
-        selection.feather(2)
-        selection.invert()
-
-        try:
-            select_tool("removeTool")
-        except COMError:
-            pass
-        render_operation.pause_sync(
-            "Rendering paused for manual art filling. Press Continue to proceed."
-        )
-
-        # Clear selection
-        with suppress(COMError):
-            selection.deselect()
-    else:
-        print("Manual fill failed. Active layer was unexpectedly not an ArtLayer.")

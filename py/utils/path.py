@@ -96,7 +96,7 @@ def subtract_front_shape(shape_1: ArtLayer, shape_2: ArtLayer) -> ArtLayer:
 
     active_layer = APP.instance.activeDocument.activeLayer
     if not isinstance(active_layer, ArtLayer):
-        raise ValueError(
+        raise TypeError(
             "Failed to subtract front shape. Active layer is unexpectedly not an ArtLayer."
         )
     return active_layer

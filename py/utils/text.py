@@ -1,5 +1,5 @@
 from enum import Enum, StrEnum
-from typing import Literal
+from typing import ClassVar, Literal
 
 from fontTools.ttLib import TTFont  # pyright: ignore[reportMissingTypeStubs]
 from photoshop.api._artlayer import ArtLayer
@@ -44,7 +44,7 @@ FONT_TO_FILE: dict[ExtraPostScriptFontName, ExtraFontFileName] = {
 
 
 class _FontDataCache:
-    _font_objs: dict[ExtraPostScriptFontName, TTFont] = {}
+    _font_objs: ClassVar[dict[ExtraPostScriptFontName, TTFont]] = {}
 
     def get_font_obj(self, font: ExtraPostScriptFontName) -> TTFont | None:
         if obj := self._font_objs.get(font):
@@ -128,7 +128,9 @@ def guess_cjk_language(text: str) -> Language | None:
 
         lang = result
 
-        if not (font_obj := _font_data_cache.get_font_obj(ExtraPostScriptFontName.ARTIST_JP)):
+        if not (
+            font_obj := _font_data_cache.get_font_obj(ExtraPostScriptFontName.ARTIST_JP)
+        ):
             return
 
         if lang == Language.CJK and not is_code_point_in_font(code_point, font_obj):
@@ -179,7 +181,7 @@ def align_dimension(
         "top", "bottom", "left", "right", "center_y", "center_x"
     ],
     layer_dimensions: LayerDimensions | None = None,
-    offset: float | int = 0,
+    offset: float = 0,
 ) -> None:
     """Aligns layers given dimension to the reference's equivalent one."""
     if isinstance(layer, ReferenceLayer):

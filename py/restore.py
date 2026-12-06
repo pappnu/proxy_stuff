@@ -97,7 +97,7 @@ def load_old_artwork(instance: BaseTemplate):
                             f"Card ({instance.layout.name.strip().lower().replace(' ', '*')}*.psd)",
                         )
                         if initialfile
-                        else tuple()
+                        else ()
                     ),
                     instance.file_dialog.PSD_FILTER,
                     instance.file_dialog.ALL_FILTER,
@@ -129,7 +129,7 @@ def load_old_artwork(instance: BaseTemplate):
             preceding_layer = None
             if preceding:
                 preceding_layer = find_layer(
-                    template_doc, lambda art_layer: art_layer.name == preceding
+                    template_doc, lambda art_layer, pre=preceding: art_layer.name == pre
                 )
             if not preceding_layer:
                 preceding_layer = default_preceding_layer
