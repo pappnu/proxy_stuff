@@ -169,3 +169,43 @@ title = "Colored Nickname Plate"
 desc = """When enabled, the Nickname plate under the title bar will be colored instead of plain black."""
 type = "bool"
 default = 0
+
+[BACKUP]
+title = "Backup Options"
+
+[BACKUP."Save"]
+title = "Save a backup"
+desc = "When enabled, saves a partial backup of the rendered template. Mainly meant to preserve popouts."
+type = "bool"
+default = 0
+
+[BACKUP."Load"]
+title = "Load a backup"
+desc = "When enabled, asks to pick a backup file from which backed up data, e.g. art, is loaded."
+type = "bool"
+default = 0
+
+[BACKUP."Directory"]
+title = "Backup directory"
+desc = "The path to a directory to which backups are saved to and loaded from. Defaults to './out/backup' when not set."
+type = "string"
+default = ""
+
+[BACKUP."Art.Prompt"]
+title = "Prompt to save art layer"
+desc = "When enabled, asks if the art layer should be copied to the backup."
+type = "bool"
+default = 0
+
+[BACKUP."Backup.Adjustment.Layers"]
+title = "Backup adjustment layers"
+desc = "Add top level adjustment layers, if any, to the backup, such as Levels, Curves, etc."
+type = "bool"
+default = 1
+
+[BACKUP."Nest.Layers"]
+title = "Group frame elements"
+desc = """Group layers starting from PT Box and ending at Border under a common
+top level group in order to ease making art popouts."""
+type = "bool"
+default = 0

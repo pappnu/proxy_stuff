@@ -1,4 +1,4 @@
-from collections.abc import Callable
+from collections.abc import Callable, Iterable
 from enum import StrEnum
 from functools import cached_property
 
@@ -34,9 +34,11 @@ from src.schema.colors import ColorObject
 from src.templates._vector import MaskAction
 from src.templates.dual_text_box import DualTextBoxMod
 from src.templates.normal import BorderlessVectorTemplate
+from src.templates.station import StationVectorMod
 from src.utils.adobe import ReferenceLayer
 from src.utils.uxp.shape import ShapeOperation, merge_shapes
 
+from .backup import BackupAndRestore
 from .helpers import LAYER_NAMES, create_clipping_mask, find_art_layer
 from .modifiers.collapse_all_groups import CollapseAllGroupsMod
 from .modifiers.collector_info import ExtraCollectorInfoMod
@@ -51,7 +53,12 @@ class TypelineColorOptions(StrEnum):
 
 
 class BorderlessVertical(
-    DualTextBoxMod, VerticalMod, ExtraCollectorInfoMod, CollapseAllGroupsMod
+    DualTextBoxMod,
+    StationVectorMod,
+    VerticalMod,
+    ExtraCollectorInfoMod,
+    CollapseAllGroupsMod,
+    BackupAndRestore,
 ):
     # region Settings
 
@@ -106,11 +113,31 @@ class BorderlessVertical(
 
     @cached_property
     def size(self) -> str:
-        if self.has_dual_text_box:
+        if self.has_dual_text_box or self.is_station:
             return BorderlessTextbox.Tall
         return super().size
 
+    @cached_property
+    def has_displaced_pt_box(self) -> bool:
+        return self.is_station
+
     # endregion Frame Details
+
+    # region Backup
+
+    @property
+    def layers_to_seek_masks_from(self) -> Iterable[ArtLayer | LayerSet | None]:
+        return ()
+
+    @property
+    def nesting_config(
+        self,
+    ) -> dict[str, tuple[ArtLayer | LayerSet, ArtLayer | LayerSet]]:
+        if self.pt_group and self.border_group:
+            return {"frame_elements": (self.pt_group, self.border_group)}
+        return {}
+
+    # endregion Backup
 
     # region Artwork
 
@@ -223,7 +250,7 @@ class BorderlessVertical(
 
     @cached_property
     def pt_shape(self) -> ArtLayer | None:
-        if self.is_creature:
+        if self.is_creature and not self.has_displaced_pt_box:
             return getLayer(
                 LAYER_NAMES.PT_OUTER
                 + (
@@ -236,7 +263,7 @@ class BorderlessVertical(
 
     @cached_property
     def pt_inner_shape(self) -> ArtLayer | None:
-        if self.is_creature:
+        if self.is_creature and not self.has_displaced_pt_box:
             return getLayer(
                 LAYER_NAMES.PT_INNER
                 + (
@@ -465,6 +492,8 @@ class BorderlessVertical(
 
     @cached_property
     def text_layer_pt(self) -> ArtLayer | None:
+        if self.is_station:
+            return None
         if self.is_vertical_creature and not self.has_extra_textbox:
             return getLayer(
                 f"{LAYERS.POWER_TOUGHNESS} {LAYER_NAMES.VERTICAL}", [self.text_group]

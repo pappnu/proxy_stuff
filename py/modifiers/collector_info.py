@@ -10,6 +10,10 @@ from src.templates._core import BaseTemplate
 
 class ExtraCollectorInfoMod(BaseTemplate):
     @cached_property
+    def has_displaced_pt_box(self) -> bool:
+        return False
+
+    @cached_property
     def extra_collector_info_format(self) -> str:
         return self.config.get_setting("TEXT", "Collector.Line.Extra", default="")
 
@@ -31,6 +35,7 @@ class ExtraCollectorInfoMod(BaseTemplate):
 
                 if (
                     self.is_creature
+                    and not self.has_displaced_pt_box
                     and self.pt_reference
                     and check_reference_overlap(
                         self.text_layer_extra_collector_info,
