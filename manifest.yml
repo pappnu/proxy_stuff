@@ -1,5 +1,5 @@
 PLUGIN:
-  name: "Proxy stuff"
+  name: "Proxy Stuff"
   source: "https://github.com/pappnu/proxy_stuff"
   license: "MIT"
 
@@ -69,3 +69,24 @@ borderless-vertical.psd:
         - case
         - class
         - saga
+        - adventure
+        - prepare
+        - station
+
+normal-unified.psd:
+  name: "Normal Unified"
+  id: "1QLHyQbRT8n3tbIIP6qQokIblVxEkyK4i"
+  desc: "Normal template aiming for close enough parity with real cards. Uses a mishmash of assets procured from the community and an upscaled vector Adventure template from main Proxyshop as its base."
+  templates:
+    Normal Unified:
+      NormalUnifiedTemplate:
+        - normal
+        - transform_front
+        - transform_back
+        - mdfc_front
+        - mdfc_back
+        - adventure
+      NormalUnifiedSagaTemplate:
+        - saga
+      NormalUnifiedClassTemplate:
+        - class

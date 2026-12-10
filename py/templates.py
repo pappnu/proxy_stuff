@@ -6,6 +6,7 @@ from src.utils.adobe import ReferenceLayer
 
 from .borderless_showcase import BorderlessShowcase
 from .borderless_vertical import BorderlessVertical
+from .normal import NormalUnified, NormalUnifiedClass, NormalUnifiedSaga
 from .planeswalker import PlaneswalkerBorderlessVector
 from .restore import load_backup_artwork
 
@@ -47,3 +48,15 @@ class BorderlessVerticalTemplate(BorderlessVertical):
     ) -> None:
         if not load_backup_artwork(self):
             return super().load_artwork(art_file, art_layer, art_reference)
+
+
+class NormalUnifiedTemplate(NormalUnified):
+    template_suffix = "Normal Unified"
+
+
+class NormalUnifiedSagaTemplate(NormalUnifiedSaga):
+    template_suffix = "Normal Unified"
+
+
+class NormalUnifiedClassTemplate(NormalUnifiedClass):
+    template_suffix = "Normal Unified"

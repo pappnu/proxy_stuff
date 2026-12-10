@@ -1,0 +1,45 @@
+[COLORS]
+title = "Color Options"
+
+[COLORS."Max.Colors"]
+title = "Max Frame Colors"
+desc = """How many colors can the frame split by before the card just becomes Gold?"""
+type = "options"
+default = "4"
+options = ["1", "2", "3", "4", "5"]
+
+[COLORS."Back.Face.Colors"]
+title = "Authentic Back Face Colors"
+desc = """When enabled, back face MDFC and Transform cards will have authentic darker colors."""
+type = "bool"
+default = 1
+
+[COLORS."Multicolor.Twins"]
+title = "Multicolor Twins"
+desc = """When enabled, the Name and Type boxes on multicolor cards will use blended colors instead of Gold."""
+type = "bool"
+default = 0
+
+[COLORS."Multicolor.Textbox"]
+title = "Multicolor Textbox"
+desc = """When enabled, the Textbox on multicolor cards will use blended colors instead of Gold."""
+type = "bool"
+default = 1
+
+[TEXT]
+title = "Text Options"
+
+[TEXT."Collector.Line.Extra"]
+title = "Extra Collector Info Line Format"
+desc = "Fills the extra collector info line with given text. Supports the same variable substitutions as the first line."
+type = "string"
+default = ""
+
+[FRAME]
+title = "Frame Options"
+
+[FRAME."Nyx.Background"]
+title = "Nyx Background"
+desc = "Use Nyx background for enchantment cards."
+type = "bool"
+default = 1
