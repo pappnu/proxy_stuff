@@ -1196,10 +1196,10 @@ class BorderlessShowcase(
         layers: list[ArtLayer | LayerSet | None] = []
 
         # Name
-        if (self.is_transform or self.is_mdfc) and (
+        if (self.has_transform_icon or self.is_mdfc) and (
             layer := getLayerSet(
                 LAYERS.TRANSFORM
-                if self.is_transform
+                if self.has_transform_icon
                 else (LAYERS.MDFC if self.is_mdfc else LAYERS.NORMAL),
                 [shape_group, LAYERS.NAME],
             )
