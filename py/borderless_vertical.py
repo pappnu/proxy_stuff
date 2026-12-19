@@ -6,12 +6,12 @@ from photoshop.api import SolidColor
 from photoshop.api._artlayer import ArtLayer
 from photoshop.api._layerSet import LayerSet
 from photoshop.api._selection import Selection
-from photoshop.api.enumerations import AnchorPosition, ElementPlacement
+from photoshop.api.enumerations import ElementPlacement
 
 from src.enums.layers import LAYERS
 from src.enums.settings import BorderlessTextbox
 from src.helpers.colors import get_rgb
-from src.helpers.effects import clear_layer_fx, enable_layer_fx
+from src.helpers.effects import enable_layer_fx
 from src.helpers.layers import (
     duplicate_layer,
     get_reference_layer,
@@ -36,7 +36,6 @@ from src.templates.dual_text_box import DualTextBoxMod
 from src.templates.normal import BorderlessVectorTemplate
 from src.templates.station import StationVectorMod
 from src.utils.adobe import ReferenceLayer
-from src.utils.uxp.shape import ShapeOperation, merge_shapes
 
 from .backup import BackupAndRestore
 from .helpers import LAYER_NAMES, create_clipping_mask, find_art_layer
@@ -186,35 +185,13 @@ class BorderlessVertical(
     def typeline_group(self) -> LayerSet | None:
         return getLayerSet(LAYERS.TYPE_LINE, (self.twins_group, LAYERS.SHAPE))
 
-    @cached_property
-    def nickname_pinlines_group(self) -> LayerSet | None:
-        if self.is_legendary:
-            return getLayerSet(LAYERS.NICKNAME, (self.crown_group, LAYERS.SHAPE))
-        return super().nickname_pinlines_group
-
     # endregion Groups
 
     # region Shapes
 
     @cached_property
-    def crown_shape(self) -> ArtLayer | None:
-        if not self.is_legendary:
-            return None
-        if (
-            (layer := getLayer(LAYERS.NORMAL, [self.crown_group, LAYERS.SHAPE]))
-            and self.is_nickname
-            and (self.nickname_pinlines_shape)
-        ):
-            cutout = self.nickname_pinlines_shape.duplicate(
-                layer, ElementPlacement.PlaceBefore
-            )
-            cutout.fillOpacity = 100
-            clear_layer_fx(cutout)
-            cutout.resize(99, 99, AnchorPosition.TopCenter)
-            name = layer.name
-            layer = merge_shapes(cutout, layer, operation=ShapeOperation.SubtractFront)
-            layer.name = name
-        return layer
+    def crown_base_shape(self) -> ArtLayer | None:
+        return getLayer(LAYERS.NORMAL, [self.crown_group, LAYERS.SHAPE])
 
     @cached_property
     def twins_shapes(self) -> list[ArtLayer | LayerSet | None]:
@@ -287,10 +264,6 @@ class BorderlessVertical(
         return get_reference_layer(
             LAYERS.NORMAL, getLayerSet(LAYERS.SHAPE, self.nickname_group)
         )
-
-    @cached_property
-    def nickname_pinlines_shape(self) -> ArtLayer | None:
-        return getLayer(LAYERS.NICKNAME, self.nickname_pinlines_group)
 
     @cached_property
     def fill_exclude_shape(self) -> ArtLayer | None:

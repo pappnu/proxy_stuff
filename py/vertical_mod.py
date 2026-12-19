@@ -356,10 +356,6 @@ class VerticalMod(BorderlessVectorTemplate, CaseMod, ClassMod, SagaMod):
     def class_group(self) -> LayerSet | None:
         return self.vertical_right_group
 
-    @cached_property
-    def nickname_pinlines_group(self) -> LayerSet | None:
-        return getLayerSet(LAYERS.NICKNAME, (self.pinlines_group, LAYERS.SHAPE))
-
     # endregion Groups
 
     # region Reference layers
@@ -523,13 +519,6 @@ class VerticalMod(BorderlessVectorTemplate, CaseMod, ClassMod, SagaMod):
         if self.is_vertical_layout:
             return None
         return super().textbox_transform_front_addition_shape
-
-    @cached_property
-    def enabled_shapes(self) -> list[ArtLayer | LayerSet | None]:
-        shapes = super().enabled_shapes
-        if self.is_nickname:
-            shapes.append(self.nickname_pinlines_group)
-        return shapes
 
     # endregion Shapes
 

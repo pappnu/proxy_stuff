@@ -624,6 +624,10 @@ class BorderlessShowcase(
         return getLayerSet(LAYERS.SHAPE, self.pinlines_group)
 
     @cached_property
+    def nickname_pinlines_group(self) -> LayerSet | None:
+        return getLayerSet(LAYERS.NICKNAME, (self.pinlines_group, LAYERS.SHAPE))
+
+    @cached_property
     def mdfc_front_bottom_group(self) -> LayerSet | None:
         return getLayerSet(
             LAYERS.BOTTOM, [self.text_group, f"{LAYERS.MDFC} {LAYERS.FRONT}"]
